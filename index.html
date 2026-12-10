@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Pedido</title>
+</head>
+<body>
+  <h2>Registro de Pedido</h2>
+
+  <form id="formPedido">
+    <div>
+      <label for="cliente">Nombre del cliente:</label>
+      <input type="text" id="cliente">
+    </div>
+    <br>
+    <div>
+      <label for="producto">Producto:</label>
+      <input type="text" id="producto">
+    </div>
+    <br>
+    <div>
+      <label for="cantidad">Cantidad:</label>
+      <input type="number" id="cantidad">
+    </div>
+    <br>
+    <div>
+      <label for="precio">Precio unitario (S/):</label>
+      <input type="number" id="precio" step="0.01">
+    </div>
+    <br>
+    <button type="button" id="btnRegistrar">Registrar Pedido</button>
+  </form>
+
+  <hr>
+  <div id="resultado"></div>
+
+  <script>
+    const btnRegistrar = document.getElementById('btnRegistrar');
+    const divResultado = document.getElementById('resultado');
+
+    function calcularPedido(cliente, producto, cantidad, precioUnitario) {
+      const subtotal = cantidad * precioUnitario;
+      const igv = subtotal * 0.18;
+      let totalSinDescuento = subtotal + igv;
+      let descuento = 0;
+
+      if (totalSinDescuento > 200) {
+        descuento = totalSinDescuento * 0.10;
+      } else {
+        descuento = 0;
+      }
+
+      const totalFinal = totalSinDescuento - descuento;
+
+      return {
+        cliente: cliente,
+        producto: producto,
+        cantidad: cantidad,
+        precioUnitario: Number(precioUnitario.toFixed(2)),
+        subtotal: Number(subtotal.toFixed(2)),
+        igv: Number(igv.toFixed(2)),
+        descuento: Number(descuento.toFixed(2)),
+        total: Number(totalFinal.toFixed(2))
+      };
+    }
+
+    function procesarRegistro() {
+      try {
+        const cliente = document.getElementById('cliente').value.trim();
+        const producto = document.getElementById('producto').value.trim();
+        const cantidadRaw = document.getElementById('cantidad').value.trim();
+        const precioRaw = document.getElementById('precio').value.trim();
+
+        if (cliente === '' || producto === '' || cantidadRaw === '' || precioRaw === '') {
+          throw new Error('Todos los campos son obligatorios.');
+        }
+
+        const cantidad = Number(cantidadRaw);
+        const precio = Number(precioRaw);
+
+        if (isNaN(cantidad) || isNaN(precio) || cantidad <= 0 || precio <= 0) {
+          throw new Error('La cantidad y el precio unitario deben ser mayores que cero.');
+        }
+
+        const pedido = calcularPedido(cliente, producto, cantidad, precio);
+
+        divResultado.innerHTML = `
+          <h3>Resumen del Pedido</h3>
+          <p><strong>Cliente:</strong> ${pedido.cliente}</p>
+          <p><strong>Producto:</strong> ${pedido.producto}</p>
+          <p><strong>Cantidad:</strong> ${pedido.cantidad}</p>
+          <p><strong>Precio Unitario:</strong> S/ ${pedido.precioUnitario.toFixed(2)}</p>
+          <p><strong>Subtotal:</strong> S/ ${pedido.subtotal.toFixed(2)}</p>
+          <p><strong>IGV (18%):</strong> S/ ${pedido.igv.toFixed(2)}</p>
+          <p><strong>Descuento (10% si > S/ 200):</strong> S/ ${pedido.descuento.toFixed(2)}</p>
+          <p><strong>Total a Pagar:</strong> S/ ${pedido.total.toFixed(2)}</p>
+        `;
+
+        console.log('Pedido registrado (JSON):');
+        console.log(JSON.stringify(pedido, null, 2));
+      } catch (error) {
+        divResultado.innerHTML = `<p style="color: red;"><strong>Error:</strong> ${error.message}</p>`;
+        console.error('Error en el registro:', error.message);
+      }
+    }
+
+    btnRegistrar.addEventListener('click', procesarRegistro);
+  </script>
+</body>
+</html>
